@@ -23,6 +23,12 @@ def setup():
     if selected_opt == radio_opt[0]:
         config.dbUri = config.LocalDb
 
+    #Debug toggle
+    st.sidebar.markdown("---")
+    st.session_state.show_sql = st.sidebar.checkbox(
+        "Show generated SQL (debug)"
+    )
+
 def groqKey():
     apiKey = st.sidebar.text_input("Groq API Key", type="password")
     if not apiKey:
@@ -43,11 +49,17 @@ def main():
         st.chat_message("user").write(user_query)
 
         with st.chat_message("assistant"):
-            response = llm.getResultFromLLM(user_query)
+            response, sql = llm.getResultFromLLM(user_query)
+
+            if st.session_state.show_sql:
+                st.markdown("**Generated SQL:**")
+                st.code(sql, language="sql")
+
+            st.write(response)
+
             st.session_state.messages.append(
                 {"role": "assistant", "content": response}
             )
-            st.write(response)
 
 if __name__ == "__main__":
     main()

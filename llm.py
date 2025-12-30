@@ -63,7 +63,7 @@ def getSqlQueryFromLLM(question: str) -> str:
     print("sql", sql)
     return sql
 
-def getResultFromLLM(question: str) -> str:
+def getResultFromLLM(question: str):
     llm = getLLM()
     sql = getSqlQueryFromLLM(question)
     result = db.getSqlQueryResponse(sqlQuery=sql)
@@ -73,4 +73,4 @@ def getResultFromLLM(question: str) -> str:
     final_prompt = prompt.getFinalPrompt(question=question, sqlQuery=sql, sqlResult=result)
     answer = llm.invoke(final_prompt).content
     print("answer", answer)
-    return answer
+    return answer, sql
